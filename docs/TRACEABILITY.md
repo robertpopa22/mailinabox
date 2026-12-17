@@ -39,3 +39,4 @@
 | BP-MIAB-028 | T | `tests/test_php_source.py`: `ppa:ondrej/php` only inside the one-time `debsuryorg-repository-php` bootstrap, pinned deb.sury.org key fingerprint, PPA source files removed. |
 | BP-MIAB-029 | T | `tests/test_spamhaus_ipv6.py` checks IPv4-only and compressed IPv6 network queries against the standard reverse pointer without network traffic. |
 | BP-MIAB-030 | T | `tests/test_nextcloud_preflight.py` exercises new, standard, incomplete and locally extended installations and verifies guard ordering before PHP shutdown. |
+| BP-MIAB-031 | T | `tests/test_rspamd_bootstrap.py` covers first install under strict shell flags, reuse of the management environment and password, explicit or absent per-instance lists, and refusal of malformed settings. Run with rtyaml and Bash. |

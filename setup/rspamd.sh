@@ -5,10 +5,14 @@
 source setup/functions.sh
 source /etc/mailinabox.conf
 
-# Use MiaB venv python if available, fallback to system python3
+# setup/management.sh normally populates this same environment later.
 MIAB_PYTHON="/usr/local/lib/mailinabox/env/bin/python3"
 if [ ! -x "$MIAB_PYTHON" ]; then
-	MIAB_PYTHON="python3"
+	apt_install python3-venv
+	hide_output python3 -m venv /usr/local/lib/mailinabox/env
+fi
+if ! "$MIAB_PYTHON" -c 'import rtyaml' 2>/dev/null; then
+	hide_output "$MIAB_PYTHON" -m pip install rtyaml
 fi
 
 echo "Installing rspamd spam filter..."
@@ -47,33 +51,17 @@ count = 4;
 EOF
 
 # Controller worker: Web UI + API on port 11334
-RSPAMD_PASSWORD=$(cat "$STORAGE_ROOT/settings.yaml" 2>/dev/null | grep "^rspamd_password:" | awk '{print $2}')
-
-# Auto-generate controller password if not set
-if [ -z "$RSPAMD_PASSWORD" ]; then
-	RSPAMD_PASSWORD=$(openssl rand -base64 24)
-	$MIAB_PYTHON << PYEOF
-import sys, os
-sys.path.insert(0, os.path.join('$PWD', 'management'))
-from utils import load_settings, write_settings, load_environment
-env = load_environment()
-settings = load_settings(env)
-settings['rspamd_password'] = '$RSPAMD_PASSWORD'
-write_settings(settings, env)
-PYEOF
-fi
-
-if [ -n "$RSPAMD_PASSWORD" ]; then
-	RSPAMD_PASSWORD_HASH=$(rspamadm pw -p "$RSPAMD_PASSWORD" 2>/dev/null)
-	cat > /etc/rspamd/local.d/worker-controller.inc << EOF
+WHITELIST_FILE="/etc/rspamd/local.d/whitelist-domains.map"
+BLACKLIST_FILE="/etc/rspamd/local.d/blacklist-domains.map"
+# >>> GESEIDL EDITION OVERLAY >>>
+RSPAMD_PASSWORD_HASH=$("$MIAB_PYTHON" setup/geseidl_edition/zones/spam/rspamd_settings.py \
+	"$STORAGE_ROOT/settings.yaml" "$WHITELIST_FILE" "$BLACKLIST_FILE")
+# <<< GESEIDL EDITION OVERLAY <<<
+test -n "$RSPAMD_PASSWORD_HASH"
+cat > /etc/rspamd/local.d/worker-controller.inc << EOF
 password = "$RSPAMD_PASSWORD_HASH";
 bind_socket = "127.0.0.1:11334";
 EOF
-else
-	cat > /etc/rspamd/local.d/worker-controller.inc << 'EOF'
-bind_socket = "127.0.0.1:11334";
-EOF
-fi
 
 # === BAYES CLASSIFIER ===
 
@@ -175,31 +163,6 @@ action = "no action";
 expire = 86400;
 EOF
 
-# === MULTIMAP (whitelist/blacklist) ===
-
-WHITELIST_FILE="/etc/rspamd/local.d/whitelist-domains.map"
-BLACKLIST_FILE="/etc/rspamd/local.d/blacklist-domains.map"
-touch "$WHITELIST_FILE" "$BLACKLIST_FILE"
-
-# Geseidl baseline whitelist seed — domenii client/infra care TREBUIE sa
-# supravietuiasca regenerarii hartii din settings.yaml. Incident 2026-06-23:
-# `sudo mailinabox` (full setup) a regenerat harta din settings.yaml fara cheia
-# spam_whitelist -> utcb.ro pierdut. Seed-ul se uneste (dedup) cu lista din admin UI.
-$MIAB_PYTHON << PYEOF
-import sys, os
-sys.path.insert(0, os.path.join('$PWD', 'management'))
-from utils import load_settings, load_environment
-env = load_environment()
-settings = load_settings(env)
-GESEIDL_WL_SEED = ['utcb.ro', 'seo.geseidl@gmail.com', 'artsani-energy.ro']
-wl = list(dict.fromkeys((settings.get('spam_whitelist', []) or []) + GESEIDL_WL_SEED))
-bl = settings.get('spam_blacklist', []) or []
-with open('$WHITELIST_FILE', 'w') as f:
-    f.write('\n'.join(wl) + '\n' if wl else '')
-with open('$BLACKLIST_FILE', 'w') as f:
-    f.write('\n'.join(bl) + '\n' if bl else '')
-PYEOF
-
 # Brand impersonation + RO phishing subject framework (geseidl-edition)
 BRAND_DISPLAY_MAP="/etc/rspamd/local.d/brand_display.map"
 BRAND_REAL_MAP="/etc/rspamd/local.d/brand_real_domains.map"
@@ -212,7 +175,6 @@ APPROVED_CORRESPONDENT_MAP="/etc/rspamd/local.d/approved_client_correspondents.m
 touch "$APPROVED_CORRESPONDENT_MAP"
 [ -f "$COURIER_DISPLAY_MAP" ] || cat > "$COURIER_DISPLAY_MAP" << 'MAPEOF'
 /(?i)(DHL|DPD|FanCourier|FAN Courier|GLS|Sameday|Nemo|Urgent\s*Cargus|Cargus|Posta Romana|PostaRomana|UPS|FedEx|TNT)\s*(RO|Romania|ROMANIA|Express)/
-/(?i)Adrian\s+Cristea\s*\(DHL/
 MAPEOF
 [ -f "$COURIER_REAL_MAP" ] || cat > "$COURIER_REAL_MAP" << 'MAPEOF'
 dhl.com
@@ -468,6 +430,7 @@ EOF
 # Authentication proves sender identity, not that the message is wanted. The
 # upstream whitelist symbols are therefore informational at GESEIDL, while
 # failures remain bounded corroborating evidence rather than a solo decision.
+touch /etc/rspamd/local.d/groups.conf
 sed -i '/# geseidl-auth-score-policy-begin/,/# geseidl-auth-score-policy-end/d' /etc/rspamd/local.d/groups.conf
 cat >> /etc/rspamd/local.d/groups.conf << 'EOF'
 
@@ -594,10 +557,13 @@ rm -f /etc/dovecot/conf.d/99-local-spampd.conf
 
 # === DISABLE SPAMASSASSIN ===
 
-systemctl stop spampd 2>/dev/null
-systemctl disable spampd 2>/dev/null
-systemctl stop spamassassin 2>/dev/null
-systemctl disable spamassassin 2>/dev/null
+for unit in spampd.service spamassassin.service; do
+	state=$(systemctl show -p LoadState --value "$unit")
+	if [ "$state" != not-found ] && [ "$state" != masked ]; then
+		systemctl stop "$unit"
+		systemctl disable "$unit"
+	fi
+done
 
 # === INITIAL BAYES TRAINING ===
 # GESEIDL SOVEREIGN FORK: run-once + non-fatal. rspamc exits non-zero on "all learn

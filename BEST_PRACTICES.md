@@ -55,3 +55,4 @@
 | BP-MIAB-028 | Leave a frozen package source through the vendor's signed path | Updates | [Details](docs/bp/updates.md#bp-miab-028--leave-a-frozen-package-source-through-the-vendors-signed-path) |
 | BP-MIAB-029 | Reverse all 32 IPv6 digits for DNSBL queries | Reporting | [Details](docs/bp/reporting.md#bp-miab-029--ipv6-dnsbl-queries) |
 | BP-MIAB-030 | Protect local Nextcloud settings before tree replacement | Updates | [Details](docs/bp/updates.md#bp-miab-030--local-nextcloud-settings) |
+| BP-MIAB-031 | Bootstrap Rspamd with per-instance settings | Updates | [Details](docs/bp/updates.md#bp-miab-031--rspamd-bootstrap) |

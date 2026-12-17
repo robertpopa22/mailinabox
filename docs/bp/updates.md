@@ -61,3 +61,19 @@ configuration alone loses additional configuration fragments and may disable
 authentication. Before stopping PHP, check for local configuration fragments.
 For these installations, stage an upgrade that preserves the fragments and
 the apps they configure. Test authentication, DAV and recovery as in MIAB-11.
+
+### BP-MIAB-031 — Rspamd bootstrap
+
+The spam filter runs before management setup. Prepare the shared Python
+environment and its YAML reader before configuring the controller. An absent
+password is expected on first install. Parse the YAML directly so strict shell
+pipelines cannot mistake a missing key for a failed command. Reject malformed
+settings before writing any map. Initialize groups.conf before editing it and
+skip missing legacy services on a clean host.
+
+Create empty maps on a new instance. Only the operator's explicit
+`spam_whitelist` and `spam_blacklist` lists supply entries. An omitted key
+preserves an existing local map, while an explicit empty list clears it.
+Before updating older installations, reconcile any locally required entries
+with the operator's lists. Never ship another deployment's exceptions.
+Directives MIAB-03, MIAB-04, MIAB-05 and MIAB-07.
