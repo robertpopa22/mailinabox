@@ -53,3 +53,11 @@ Sources checked 2026-10-07:
 - Correct: explicitly set generated main and password-plugin configuration files to `root:www-data` and `0640`. Keep backups private and give installer subprocesses their intended umask. Verify file reads and an authenticated inbox through the web runtime.
 - Proof: `setup/webmail.sh` applies ownership/mode after generating each file; a service-user read probe and real webmail login test validate the deployed result.
 - Directive: MIAB-03, MIAB-07.
+
+### BP-MIAB-030 — Local Nextcloud settings
+
+The generic installer replaces the application tree. Preserving the main
+configuration alone loses additional configuration fragments and may disable
+authentication. Before stopping PHP, check for local configuration fragments.
+For these installations, stage an upgrade that preserves the fragments and
+the apps they configure. Test authentication, DAV and recovery as in MIAB-11.

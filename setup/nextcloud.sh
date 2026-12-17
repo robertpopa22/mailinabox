@@ -210,6 +210,10 @@ installed_app_ver() { sed -n 's:.*<version>\([^<]*\)</version>.*:\1:p' "/usr/loc
 if [ ! -d /usr/local/lib/owncloud/ ] || [[ ! ${CURRENT_NEXTCLOUD_VER} =~ ^$nextcloud_ver ]] \
 	|| [ "$(installed_app_ver contacts)" != "$contacts_ver" ] || [ "$(installed_app_ver calendar)" != "$calendar_ver" ]; then
 
+	# >>> GESEIDL EDITION OVERLAY >>>
+	python3 setup/geseidl_edition/nextcloud_preflight.py /usr/local/lib/owncloud || exit 1
+	# <<< GESEIDL EDITION OVERLAY <<<
+
 	# Stop php-fpm if running. If they are not running (which happens on a previously failed install), dont bail.
 	service php"$PHP_VER"-fpm stop &> /dev/null || /bin/true
 
