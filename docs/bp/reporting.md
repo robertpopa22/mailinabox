@@ -61,3 +61,11 @@ Reboot-required errors, held-update warnings, unknown collection results and
 unrecognised errors retain their existing semantics. Exact matching prevents a
 similar-looking security or service error from being swallowed. This change
 does not install packages or change reboot, patching or notification schedules.
+
+## BP-MIAB-029 — IPv6 DNSBL queries
+
+Reversing eight IPv6 groups produces an invalid lookup. An NXDOMAIN response
+then gives operators a false clean result. Expand compressed addresses and
+reverse each hexadecimal digit individually. Compare the resulting query
+against the standard library reverse pointer and keep the IPv4-only case.
+This follows upstream b71c2e1 and MIAB-06.

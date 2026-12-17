@@ -37,3 +37,4 @@
 | BP-MIAB-026 | T | `tests/test_ssh_config_value.py` verifies `sshd -G` effective values, strict fail-closed parsing, explicit old-binary-only `-T` fallback and legacy overlay-hook migration; `tests/test_ssh_status_unknown.py` preserves the unknown-port warning and firewall skip. |
 | BP-MIAB-027 | T | `tests/test_postgres_setup.py` refuses an unqualified `unaccent` call in `setup/postgres/schema.sql` and a PostgreSQL major mismatch between `install.sh` and `postgresql.conf.tuned`. |
 | BP-MIAB-028 | T | `tests/test_php_source.py`: `ppa:ondrej/php` only inside the one-time `debsuryorg-repository-php` bootstrap, pinned deb.sury.org key fingerprint, PPA source files removed. |
+| BP-MIAB-029 | T | `tests/test_spamhaus_ipv6.py` checks IPv4-only and compressed IPv6 network queries against the standard reverse pointer without network traffic. |

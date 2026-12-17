@@ -53,3 +53,4 @@
 | BP-MIAB-026 | Read effective SSH configuration without requiring daemon runtime state | Security/status | [Details](docs/bp/ssh-config.md#bp-miab-026--read-effective-ssh-configuration-without-requiring-daemon-runtime-state) |
 | BP-MIAB-027 | Schema-qualify functions used by generated columns | PostgreSQL | [Details](docs/bp/postgres.md#bp-miab-027--schema-qualify-functions-used-by-generated-columns) |
 | BP-MIAB-028 | Leave a frozen package source through the vendor's signed path | Updates | [Details](docs/bp/updates.md#bp-miab-028--leave-a-frozen-package-source-through-the-vendors-signed-path) |
+| BP-MIAB-029 | Reverse all 32 IPv6 digits for DNSBL queries | Reporting | [Details](docs/bp/reporting.md#bp-miab-029--ipv6-dnsbl-queries) |
