@@ -19,10 +19,10 @@ echo "Installing Nextcloud (contacts/calendar)..."
 #   for whether it supports the version of PHP available on this machine.
 # * Since Nextcloud only supports upgrades from consecutive major versions,
 #   we automatically install intermediate versions as needed.
-# * The hash is the SHA1 hash of the ZIP package, which you can find by just running this script and
-#   copying it from the error message when it doesn't match what is below.
-nextcloud_ver=35.0.3
-nextcloud_hash=5bf2871443fb90a83aa720ab3754ce31a9082f63
+# * Verify the ZIP against the publisher's SHA256 and detached signature
+#   before computing the SHA1 required by wget_verify.
+nextcloud_ver=35.0.4
+nextcloud_hash=d0fc2502ca20776264b0bbba8dce7e48653553cf
 
 # Nextcloud apps
 # --------------
@@ -31,17 +31,16 @@ nextcloud_hash=5bf2871443fb90a83aa720ab3754ce31a9082f63
 #   https://github.com/nextcloud-releases/calendar/tags
 #   https://github.com/nextcloud/user_external/tags
 #
-# * For these three packages, contact, calendar and user_external, the hash is the SHA1 hash of
-# the ZIP package, which you can find by just running this script and copying it from
-# the error message when it doesn't match what is below:
+# * Verify each built release tarball against the publisher's SHA256 digest
+#   before computing the SHA1 required by wget_verify.
 
 # Always ensure the versions are supported, see https://apps.nextcloud.com/apps/contacts
-contacts_ver=8.10.0
-contacts_hash=0d934ad91b970a2370e404b6d409c2baa52a2a19
+contacts_ver=8.10.2
+contacts_hash=9e50503085890fda0dbc4c2316e0323c95241851
 
 # Always ensure the versions are supported, see https://apps.nextcloud.com/apps/calendar
-calendar_ver=6.7.0
-calendar_hash=69ff9907d3e016287075e45601992cf2f762f98d
+calendar_ver=6.7.1
+calendar_hash=602245dac8cc819d22018baeec9c0dd186f46377
 
 # Always ensure the versions are supported, see https://apps.nextcloud.com/apps/user_external
 user_external_ver=4.0.0
