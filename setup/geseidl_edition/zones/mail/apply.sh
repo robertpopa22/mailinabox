@@ -275,4 +275,8 @@ apply_dmarc_alerts || {
 	log "EROARE: instalarea monitorului DMARC a esuat; zona mail este incompleta."
 	exit 1
 }
+python3 -IB "$ZONE_DIR/install_sent_audit.py" || {
+	log "EROARE: configurarea auditului IMAP a esuat."
+	exit 1
+}
 log "zona mail gata."

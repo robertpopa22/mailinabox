@@ -33,6 +33,9 @@ def reconcile(storage_root, hostname):
             if key != 'auth_policy_hash_nonce':
                 parameters[section][key] = value.replace(previous + '/', replacement + '/')
     desired = convert(source, parameters['sql'], parameters['private'], profile['storage_version'])
+    audit = Path('/etc/dovecot/conf.d/99-zz-miab-sent-audit.conf')
+    if audit.is_file() and not audit.is_symlink():
+        desired = desired.rstrip('\n') + '\n!include ' + str(audit) + '\n'
     destination = Path('/etc/dovecot/dovecot.conf')
     with tempfile.NamedTemporaryFile(mode='w', dir=destination.parent, prefix='.geseidl24-', delete=False) as stream:
         stream.write(desired)

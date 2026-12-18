@@ -1,0 +1,33 @@
+[Unit]
+Description=Local IMAP sent folder audit
+Before=dovecot.service
+After=local-fs.target
+
+[Service]
+Type=exec
+ExecStart=/usr/bin/python3 -IB /usr/local/lib/miab-sent/collector.py
+DynamicUser=yes
+LogsDirectory=miab-sent
+LogsDirectoryMode=0700
+UMask=0077
+Restart=on-failure
+RestartSec=3
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+PrivateDevices=yes
+PrivateTmp=yes
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_INET
+IPAddressDeny=any
+IPAddressAllow=localhost
+RestrictSUIDSGID=yes
+LockPersonality=yes
+MemoryMax=96M
+TasksMax=8
+
+[Install]
+WantedBy=multi-user.target

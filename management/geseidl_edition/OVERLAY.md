@@ -159,6 +159,8 @@ sudo systemctl restart mailinabox
 
 ## Vezi și
 
+- [Audit IMAP pentru folderele de trimise, versiunea 0.22.0](../../setup/geseidl_edition/zones/mail/SENT-AUDIT.md) cu filtrare după rolurile declarate, rotație zilnică și retenție de 30 zile.
+
 - [Antispam și reputație DNS, versiunea 0.20.0](../../setup/geseidl_edition/zones/spam/ANTISPAM.md): profil privat, plan/apply, teste native și recuperare.
 
 - Fork: `robertpopa22/mailinabox`
